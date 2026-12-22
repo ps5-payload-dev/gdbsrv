@@ -73,8 +73,11 @@ gdb_getchar(int fd) {
     switch(read(fd, &c, sizeof(c))) {
     case -1:
       if(EAGAIN != errno && EINTR != errno) return -1;
-    case 0:
       continue;
+    case 0:
+      // the client closed the connection
+      errno = ECONNRESET;
+      return -1;
     default:
       return (c & 0xff);
     }
