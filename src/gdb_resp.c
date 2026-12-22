@@ -194,10 +194,12 @@ gdb_waitpid(gdb_session_t* sess, char* data, size_t size) {
     }
 
     if(WIFEXITED(status)) {
+      sess->pid = -1;
       snprintf(data, size, "W%02x", WEXITSTATUS(status));
       return 0;
 
     } else if(WIFSIGNALED(status)) {
+      sess->pid = -1;
       sess->sig = WTERMSIG(status);
       snprintf(data, size, "X%02x", gdb_sig_fromposix(sess->sig));
       return 0;
