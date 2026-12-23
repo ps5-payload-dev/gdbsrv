@@ -52,8 +52,7 @@ gdb_thread(void *args) {
     return NULL;
   }
 
-  gdb_response_session(fd);
-  close(fd);
+  gdb_response_session(fd); // closes fd
   pthread_exit(NULL);
 
   return NULL;
@@ -145,7 +144,11 @@ gdb_serve(uint16_t port) {
       break;
     }
 
-    pthread_create(&trd, NULL, gdb_thread, (void*)(long)connfd);
+    if(pthread_create(&trd, NULL, gdb_thread, (void*)(long)connfd)) {
+      close(connfd);
+      continue;
+    }
+    pthread_detach(trd);
   }
 
   return close(srvfd);
