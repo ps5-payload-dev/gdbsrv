@@ -467,6 +467,8 @@ gdb_response_kill(gdb_session_t* sess, const char* data, size_t size) {
     return gdb_pkt_perror(sess->fd, "gdb_detach");
   }
 
+  sess->pid = -1;
+
   return 0;
 }
 
@@ -1125,6 +1127,9 @@ gdb_response_session(int fd) {
     close(sess.stdio);
   }
   if(sess.pid > 0) {
-    kill(sess.pid, SIGKILL);
+    // a stopped process only acts on SIGKILL once it is detached
+    if(gdb_detach(sess.pid, SIGKILL)) {
+      kill(sess.pid, SIGKILL);
+    }
   }
 }
